@@ -63,6 +63,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0}
 .mnav{display:none;position:fixed;inset:68px 0 auto 0;background:var(--bg);border-bottom:1px solid var(--line);z-index:190;padding:8px 16px 18px}
 .mnav.open{display:grid}
 .mnav a{text-decoration:none;font-family:var(--serif);font-size:30px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.mnav .mlang{display:none;justify-self:start;margin:8px 0 6px}
+@media(max-width:520px){.right .lang{display:none}.mnav .mlang{display:flex}.bar{gap:10px}}
 </style>
 <header class="top" id="top">
   <div class="wrap bar">
@@ -83,6 +85,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0}
   </div>
 </header>
 <nav class="mnav" id="mnav" aria-label="Mobile">
+  <div class="lang mlang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="ar" aria-pressed="false" lang="ar">ع</button><button data-l="es" aria-pressed="false">ES</button></div>
   <a href="#lookbook" data-t="nav_lookbook">Lookbook</a><a href="#beauty" data-t="nav_beauty">Beauty</a><a href="#shop" data-t="nav_shop">Shop</a><a href="#looks" data-t="nav_looks">All looks</a><a href="#about" data-t="nav_about">About</a>
   <a href="https://www.instagram.com/baraabeauty_official/" target="_blank" rel="noopener" data-t="instagram">Instagram ↗</a>
 </nav>
@@ -142,7 +145,42 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0}
 @media(max-width:860px){.rail{height:auto}.pc{width:240px;grid-template-columns:80px minmax(0,1fr)}.pc img{width:80px;height:80px}}
 </style>
 <main id="app">
+<style>
+.bscroll{position:relative}
+.bsticky{position:sticky;top:68px;height:calc(100svh - 68px);min-height:560px;display:flex;flex-direction:column;overflow:hidden}
+.bsticky .stage{flex:1 1 auto;height:auto;min-height:0;cursor:default}
+.bsticky .rail{flex:none;height:150px}
+.card{cursor:pointer}
+.info.tight .ldesc{display:none}
+.info.tight .lname{font-size:clamp(32px,3.6vw,48px);margin:10px 0 12px}
+.info.tighter .lprods{display:none}
+@media(max-width:860px){
+ .bsticky{min-height:0}
+ .bsticky .stage{display:block}
+ .bsticky .q{position:absolute;inset:0 0 auto 0;height:56%;min-height:0}
+ .bsticky .info{position:absolute;left:0;right:0;top:56%;width:auto;padding:30px 16px 0}
+ .bsticky .side{top:56%;transform:translate(-50%,6px)}
+ .bsticky .rail{display:none}
+ .bsticky .lname{font-size:30px;margin:6px 0 4px}
+ .bsticky .ldesc{font-size:14px;margin:0 0 10px}
+ .bsticky .lprods{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}
+ .bsticky .lp{flex:none;grid-template-columns:38px auto auto;padding:4px 12px 4px 4px;gap:8px}
+ .bsticky .lp img{width:38px;height:38px}
+ .bsticky .lp span{display:none}
+ .bsticky .lp b{font-size:13px;white-space:nowrap}
+ .bsticky .lp em{font-size:13px}
+ .bsticky .lacts .btn{height:42px;padding:0 16px;font-size:13px}
+}
+@media(max-width:860px) and (max-height:720px){.bsticky .ldesc{display:none}}
+@media(max-width:860px) and (orientation:landscape) and (max-height:520px){
+ .fstage .fq,.bsticky .q{inset:0;inset-inline-start:42%;height:auto}
+ .fstage .finfo,.bsticky .info{top:8px;left:auto;right:auto;inset-inline-start:0;width:42%;padding:10px 12px 0 16px}
+ .fstage .fside,.bsticky .side,.fstage .fbig,.fstage .fq::before{display:none}
+ .fstage .finfo .lname,.bsticky .lname{font-size:26px;margin:4px 0 6px}
+}
+</style>
 <section class="view" id="v-beauty" aria-label="Beauty">
+ <div class="bscroll" id="bscroll"><div class="fsnap" id="bsnap"></div><div class="bsticky" id="bsticky">
   <div class="stage" id="stage">
     <div class="q" id="q"><div class="halo" id="halo"></div></div>
     <div class="info" aria-live="polite">
@@ -156,9 +194,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0}
       </div>
     </div>
     <nav class="side" aria-label="Looks"><button class="arr" id="prev" aria-label="Previous">↑</button><div id="ticks"></div><button class="arr" id="next" aria-label="Next">↓</button></nav>
-    <div class="hint" id="hint" data-t="hint">Drag, swipe or use the arrow keys</div>
+    <div class="hint" id="hint" data-t="hint">Scroll to see the next look</div>
   </div>
   <div class="rail" aria-label="Products"><div class="track" id="track"></div></div>
+ </div></div>
 </section>
 
 <style>
@@ -420,6 +459,7 @@ footer{border-top:1px solid var(--line);padding:46px 0 34px;background:var(--bg)
 .sum b{font-family:var(--serif);font-weight:400;font-size:30px}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .3s,transform .3s;z-index:400;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.drawer.open~.toast{bottom:120px}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Bag" aria-hidden="true">
@@ -434,7 +474,7 @@ footer{border-top:1px solid var(--line);padding:46px 0 34px;background:var(--bg)
 const IG='https://www.instagram.com/baraabeauty_official/reel/';
 const T={
 en:{nav_lookbook:'Lookbook',nav_beauty:'Beauty',f_kick:'The SHEIN edit',f_line:'Eight looks · one wardrobe',f_hint:'Scroll to change the look',shein_btn:'Shop SHEIN ↗',stories:'Her SHEIN stories ↗',c_Fashion:'Fashion',store:x=>`SHEIN store: <b>${x}</b>`,code:x=>`Search <b>${x}</b> on SHEIN to shop the exact look`,from_stories:'From her SHEIN stories',nav_shop:'Shop',nav_looks:'All looks',nav_about:'About',instagram:'Instagram ↗',bag:'Bag',
-look:'Look',cat_Makeup:'Makeup',cat_Skincare:'Skincare',add_look:'Add the look',watch:'Watch the reel ↗',hint:'Drag, swipe or use the arrow keys',
+look:'Look',cat_Makeup:'Makeup',cat_Skincare:'Skincare',add_look:'Add the look',watch:'Watch the reel ↗',hint:'Scroll to see the next look',
 h1_kick:'Shop the edit',h1_title:'Everything she reached for, in one place.',h1_lead:'Each product here was held up, swatched or tested on camera in one of her reels. Pick a look, see what made it, and add it to your bag.',shop_all:'Shop all products',
 h2_kick:'The looks',h2_title:'Fourteen looks, one face.',h2_lead:'Makeup that suits your face without changing your features, and the skincare underneath it.',
 ig_title:'Her newest looks are on Instagram.',ig_lead:'Tutorials, honest reviews and everyday glam.',ig_btn:'Follow on Instagram ↗',
@@ -447,7 +487,7 @@ tagline:'Beauty looks, products and tutorials by Baraa.',explore:'Explore',follo
 your_bag:'Your bag',subtotal:'Subtotal',checkout:'Checkout',demo_co:'Demo store: checkout is off.',empty:'Your bag is empty. Add a product from any look.',remove:'Remove',
 added:x=>`Added: ${x}`,added_look:(n,x)=>`Added ${n} item${n>1?'s':''} from ${x}`,co_off:'Demo store: checkout is off',eyeshadow:'Eyeshadow'},
 ar:{nav_lookbook:'الإطلالات',nav_beauty:'التجميل',f_kick:'إطلالات SHEIN',f_line:'ثماني إطلالات · خزانة واحدة',f_hint:'مرّر لتتغيّر الإطلالة',shein_btn:'تسوّق من SHEIN ↗',stories:'قصصها مع SHEIN ↗',c_Fashion:'أزياء',store:x=>`متجر SHEIN: <b>${x}</b>`,code:x=>`ابحثوا عن <b>${x}</b> في SHEIN لتسوّق الإطلالة نفسها`,from_stories:'من قصصها مع SHEIN',nav_shop:'المتجر',nav_looks:'كل الإطلالات',nav_about:'عن براء',instagram:'إنستغرام ↗',bag:'الحقيبة',
-look:'الإطلالة',cat_Makeup:'مكياج',cat_Skincare:'عناية بالبشرة',add_look:'إضافة الإطلالة',watch:'مشاهدة الفيديو ↗',hint:'اسحب أو استخدم الأسهم للتنقّل',
+look:'الإطلالة',cat_Makeup:'مكياج',cat_Skincare:'عناية بالبشرة',add_look:'إضافة الإطلالة',watch:'مشاهدة الفيديو ↗',hint:'مرّر لرؤية الإطلالة التالية',
 h1_kick:'تسوّق الإطلالات',h1_title:'كل ما استخدمته، في مكان واحد.',h1_lead:'كل منتج هنا عرضته أو جرّبته أمام الكاميرا في أحد مقاطعها. اختيار أي إطلالة يكشف المنتجات التي صنعتها، ويمكن إضافتها إلى الحقيبة.',shop_all:'تسوّق كل المنتجات',
 h2_kick:'الإطلالات',h2_title:'أربع عشرة إطلالة، وجه واحد.',h2_lead:'مكياج يليق بوجهك من دون أن يغيّر ملامحك، والعناية بالبشرة التي تسبقه.',
 ig_title:'أحدث إطلالاتها على إنستغرام.',ig_lead:'دروس مكياج، ومراجعات صادقة، وإطلالات يومية.',ig_btn:'تابعوها على إنستغرام ↗',
@@ -460,7 +500,7 @@ tagline:'إطلالات ومنتجات ودروس تجميل من براء.',exp
 your_bag:'حقيبتك',subtotal:'المجموع',checkout:'إتمام الشراء',demo_co:'متجر تجريبي: الدفع غير مفعّل.',empty:'الحقيبة فارغة. يمكن إضافة منتج من أي إطلالة.',remove:'إزالة',
 added:x=>`تمت الإضافة: ${x}`,added_look:(n,x)=>`تمت إضافة ${n} من «${x}»`,co_off:'متجر تجريبي: الدفع غير مفعّل',eyeshadow:'ظلال عيون'},
 es:{nav_lookbook:'Lookbook',nav_beauty:'Belleza',f_kick:'El edit de SHEIN',f_line:'Ocho looks · un solo armario',f_hint:'Desplázate para cambiar de look',shein_btn:'Comprar en SHEIN ↗',stories:'Sus historias de SHEIN ↗',c_Fashion:'Moda',store:x=>`Tienda en SHEIN: <b>${x}</b>`,code:x=>`Busca <b>${x}</b> en SHEIN para comprar el look exacto`,from_stories:'De sus historias de SHEIN',nav_shop:'Tienda',nav_looks:'Todos los looks',nav_about:'Sobre Baraa',instagram:'Instagram ↗',bag:'Bolsa',
-look:'Look',cat_Makeup:'Maquillaje',cat_Skincare:'Cuidado de la piel',add_look:'Añadir el look',watch:'Ver el reel ↗',hint:'Arrastra, desliza o usa las flechas',
+look:'Look',cat_Makeup:'Maquillaje',cat_Skincare:'Cuidado de la piel',add_look:'Añadir el look',watch:'Ver el reel ↗',hint:'Desplázate para ver el siguiente look',
 h1_kick:'Compra el edit',h1_title:'Todo lo que usó, en un solo lugar.',h1_lead:'Cada producto apareció o se probó frente a la cámara en uno de sus reels. Elige un look, mira qué lo hizo y añádelo a tu bolsa.',shop_all:'Ver todos los productos',
 h2_kick:'Los looks',h2_title:'Catorce looks, un solo rostro.',h2_lead:'Maquillaje que va con tu rostro sin cambiar tus rasgos, y el cuidado de la piel que hay debajo.',
 ig_title:'Sus looks más recientes, en Instagram.',ig_lead:'Tutoriales, reseñas honestas y glam para el día a día.',ig_btn:'Síguela en Instagram ↗',
@@ -560,7 +600,7 @@ function place(){
   const fx=m?w/2:Math.max(w*.42,edge+cw/2+34);
   const room=m?w*.42:Math.max(120,w-110-fx-cw*.12);
   cards.forEach((el,i)=>{
-    let d=((i-p)%N+N)%N; if(d>=N-1)d-=N;
+    const d=i-p;
     const vis=Math.min(1,Math.max(0,intro*9-(Math.max(d,0))));
     let x,y,s,o,b;
     if(d<0){const tt=-d;s=1+tt*.12;x=fx-tt*w*.08;y=0;o=1-tt;b=tt*8}
@@ -587,29 +627,32 @@ function setActive(a,quiet){
   $('reel').href=IG+l.reel+'/';
   ticks.forEach((tk,i)=>{tk.classList.toggle('on',i===a);tk.setAttribute('aria-current',i===a?'true':'false')});
   pcs.forEach(c=>c.classList.toggle('on',+c.dataset.li===a));
+  bFit();
 }
 function loop(){
   if(intro<1)intro=Math.min(1,intro+(reduce?1:.01));
   if(!drag){const d=target-p;p+=reduce?d:d*.1;if(Math.abs(d)<.0004)p=target}
-  if(curView==='beauty')place();
+  if(curView==='beauty'){bRead();place()}
   if(curView==='lookbook')fTick();
   requestAnimationFrame(loop);
 }
-const go=n=>{target=Math.round(n);$('hint').style.opacity=0};
-function jump(i){const a=((Math.round(p)%N)+N)%N;let d=i-a;if(d>N/2)d-=N;if(d<-N/2)d+=N;go(Math.round(p)+d)}
-const stage=$('stage');
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.info'))return;drag=true;axis=0;lx=e.clientX;ly=e.clientY;lt=performance.now();vel=0;stage.classList.add('drag');stage.setPointerCapture(e.pointerId)});
-stage.addEventListener('pointermove',e=>{
-  if(!drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;
-  if(!axis&&Math.hypot(dx,dy)>6)axis=(e.pointerType==='touch'&&Math.abs(dy)>Math.abs(dx))?2:1;
-  if(axis!==1)return;
-  const now=performance.now(),dd=(rtl()?dx:-dx)/Math.max(240,stage.clientWidth*.3);p+=dd;vel=vel*.6+dd/Math.max(1,now-lt)*.4;lx=e.clientX;ly=e.clientY;lt=now;$('hint').style.opacity=0});
-const end=()=>{if(!drag)return;drag=false;stage.classList.remove('drag');target=Math.round(p+vel*220)};
-stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
-let wt=0;stage.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();const now=performance.now();if(now-wt>350&&Math.abs(e.deltaX)>4){go(target+Math.sign(e.deltaX)*(rtl()?-1:1));wt=now}},{passive:false});
-addEventListener('keydown',e=>{if(curView!=='beauty'||$('drawer').classList.contains('open')||e.target.closest('input,select,textarea'))return;const nx=rtl()?'ArrowLeft':'ArrowRight',pv=rtl()?'ArrowRight':'ArrowLeft';if(e.key===nx||e.key==='ArrowDown'){e.preventDefault();go(target+1)}if(e.key===pv||e.key==='ArrowUp'){e.preventDefault();go(target-1)}});
-$('prev').onclick=()=>go(target-1);$('next').onclick=()=>go(target+1);
-ticks.forEach(tk=>tk.onclick=()=>jump(+tk.dataset.i));
+let BSTEP=600;
+function bFit(){
+  const info=document.querySelector('.info'),st=$('stage');if(!st.clientHeight)return;
+  info.classList.remove('tight','tighter');
+  const lim=st.clientHeight-(mob()?6:14);
+  const bot=()=>info.offsetTop+info.offsetHeight;
+  if(bot()>lim){info.classList.add('tight');if(bot()>lim)info.classList.add('tighter')}
+}
+function bLayout(){bFit();BSTEP=Math.max(420,Math.round(innerHeight*.8));const sh=$('bsticky').offsetHeight;$('bscroll').style.height=((N-1)*BSTEP+sh)+'px';$('bsnap').innerHTML=L.map((_,i)=>`<i style="top:${i*BSTEP}px"></i>`).join('')}
+function bRead(){const r=$('bscroll').getBoundingClientRect();target=Math.max(0,Math.min(N-1,(68-r.top)/BSTEP));if(target>.04)$('hint').style.opacity=0}
+function bGo(i){i=Math.max(0,Math.min(N-1,i));const top=$('bscroll').getBoundingClientRect().top+scrollY-68+i*BSTEP;scrollTo({top:Math.round(top),behavior:reduce?'instant':'smooth'})}
+const go=n=>bGo(Math.round(n));
+function jump(i){bGo(i)}
+$('q').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)bGo(+c.dataset.i)});
+addEventListener('keydown',e=>{if(curView!=='beauty'||$('drawer').classList.contains('open')||e.target.closest('input,select,textarea'))return;const r=$('bscroll').getBoundingClientRect();if(r.top>70||r.bottom<innerHeight-2)return;const nx=['ArrowDown','PageDown',rtl()?'ArrowLeft':'ArrowRight'],pv=['ArrowUp','PageUp',rtl()?'ArrowRight':'ArrowLeft'];if(nx.includes(e.key)&&active<N-1){e.preventDefault();bGo(active+1)}else if(pv.includes(e.key)&&active>0){e.preventDefault();bGo(active-1)}});
+$('prev').onclick=()=>bGo(active-1);$('next').onclick=()=>bGo(active+1);
+ticks.forEach(tk=>tk.onclick=()=>bGo(+tk.dataset.i));
 $('track').addEventListener('click',e=>{if(e.target.closest('button'))return;const c=e.target.closest('.pc');if(c)jump(+c.dataset.li)});
 $('addLook').onclick=()=>{const l=L[active];l.p.forEach(k=>add(k));toast(t('added_look')(l.p.length,nm(l)))};
 
@@ -735,7 +778,7 @@ function setLang(l){
   if(active>=0)setActive(active,true);
   figs.forEach((f,i)=>f.firstElementChild.alt=nm(F[i]));fticks.forEach((tk,i)=>tk.setAttribute('aria-label',`${t('look')} ${i+1}: ${nm(F[i])}`));
   fBuildRail();if(fA>=0)fSet(fA,true);
-  requestAnimationFrame(()=>{measure();if(curView==='beauty')place();fLayout()});
+  requestAnimationFrame(()=>{measure();if(curView==='beauty'){bLayout();place()}fLayout()});
 }
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.l)));
 
@@ -744,19 +787,19 @@ let curView='';
 function route(){
   const h=(location.hash||'#lookbook').slice(1);
   let v=['lookbook','beauty','shop','looks','about'].includes(h)?h:'lookbook',fj=-1;
-  if(h.startsWith('look-')){const i=L.findIndex(l=>'look-'+l.id===h);if(i>=0){v='beauty';if(curView!=='beauty'){p=target=i}else jump(i)}}
+  let bj=-1;if(h.startsWith('look-')){const i=L.findIndex(l=>'look-'+l.id===h);if(i>=0){v='beauty';bj=i}}
   if(h.startsWith('outfit-')){const i=F.findIndex(l=>'outfit-'+l.id===h);if(i>=0){v='lookbook';fj=i}}
-  document.documentElement.classList.toggle('snap',v==='lookbook');
-  if(v!==curView){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));curView=v;scrollTo({top:0,behavior:'instant'});if(v==='beauty'){measure();place()}if(v==='lookbook'){fLayout();fRead();fp=fT;fPlace()}}
-  else if(h.startsWith('look-'))scrollTo({top:0,behavior:'smooth'});
+  document.documentElement.classList.toggle('snap',v==='lookbook'||v==='beauty');
+  if(v!==curView){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));curView=v;scrollTo({top:0,behavior:'instant'});if(v==='beauty'){bLayout();bRead();p=target;measure();place()}if(v==='lookbook'){fLayout();fRead();fp=fT;fPlace()}}
   if(fj>=0)requestAnimationFrame(()=>{fLayout();fGo(fj)});
+  if(bj>=0)requestAnimationFrame(()=>{bLayout();bGo(bj)});
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===v));
   $('mnav').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false');
 }
 addEventListener('hashchange',route);
 $('menuBtn').onclick=()=>{const o=$('mnav').classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',String(o))};
 addEventListener('scroll',()=>$('top').classList.toggle('sc',scrollY>8),{passive:true});
-addEventListener('resize',()=>{if(curView==='beauty'){measure();place()}if(curView==='lookbook'){fLayout()}});
+addEventListener('resize',()=>{if(curView==='beauty'){bLayout();measure();place()}if(curView==='lookbook'){fLayout()}});
 addEventListener('load',()=>{measure();if(curView==='beauty')place();fLayout()});
 setLang(lang);route();setActive(((Math.round(p)%N)+N)%N);if(fA<0)fSet(0,true);requestAnimationFrame(loop);
 }
